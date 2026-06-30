@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>Учим буквы · Флеш-карточки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: #fce8e6;
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+        }
+        .card-container {
+            max-width: 880px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        .card-container.wide {
+            max-width: 1100px;
+        }
+        .card {
+            background: #fadadd;
+            border-radius: 48px 24px 48px 24px;
+            box-shadow: 0 16px 40px rgba(120, 40, 50, 0.2);
+            padding: 28px 20px 24px;
+            transition: 0.25s;
+            min-height: 520px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 4px solid #6b2b3a;
+        }
+        .card-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+        }
+        .page-num {
+            font-size: 1rem;
+            color: #7f4a58;
+            font-weight: 600;
+            align-self: flex-start;
+            background: rgba(255, 215, 215, 0.5);
+            padding: 4px 14px;
+            border-radius: 30px;
+        }
+        h1, h2, h3 {
+            color: #6b2b3a;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            text-align: center;
+        }
+        h1 {
+            font-size: 3.2rem;
+            line-height: 1.2;
+            text-shadow: 2px 2px 0 rgba(150, 50, 70, 0.15);
+        }
+        .big-header-title {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            font-weight: 900;
+        }
+        
+        .poem {
+            font-size: 1.5rem;
+            line-height: 2rem;
+            background: rgba(255, 240, 240, 0.4);
+            padding: 18px 22px;
+            border-radius: 60px 16px 60px 16px;
+            font-weight: 600;
+            color: #4f1f2b;
+            text-align: center;
+            position: relative;
+            margin: 0 60px;
+        }
+        .poem .emoji-left {
+            position: absolute;
+            left: -70px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 5rem;
+        }
+        .poem .emoji-right {
+            position: absolute;
+            right: -70px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 5rem;
+        }
+        .btn {
+            background: #8f3f52;
+            border: none;
+            color: white;
+            font-size: 1.6rem;
+            font-weight: 700;
+            padding: 14px 38px;
+            border-radius: 60px;
+            box-shadow: 0 6px 0 #572a36;
+            cursor: pointer;
+            transition: all 0.08s ease;
+            letter-spacing: 0.1rem;
+            margin-top: 12px;
+            align-self: center;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #572a36;
+        }
+        .btn:disabled {
+            background: #aaa;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .letter-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin: 12px 0;
+        }
+        .letter-btn {
+            min-width: 70px;
+            height: 70px;
+            border-radius: 30px;
+            font-size: 2.4rem;
+            font-weight: 800;
+            border: 3px solid #a55060;
+            box-shadow: 0 5px 0 #6f3845;
+            cursor: pointer;
+            transition: 0.08s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f2d2d2;
+            letter-spacing: 0.05em;
+        }
+        .letter-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #6f3845;
+        }
+        .letter-btn.correct {
+            background: #3ba33d !important;
+            border-color: #1e6b20;
+            color: white !important;
+        }
+        .letter-btn.wrong {
+            background: #c53a3a !important;
+            border-color: #8f2020;
+            color: white !important;
+        }
+        .svg-big svg {
+            width: 120px;
+            height: 120px;
+            display: block;
+            margin: 0 auto;
+        }
+        .svg-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 16px 24px;
+        }
+        .square-row-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 50px 40px;
+            margin: 20px 0;
+        }
+        .square-row-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .square-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+        .square {
+            width: 44px;
+            height: 44px;
+            background: #6b2b3a;
+            color: #fadadd;
+            font-size: 2rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.1s;
+            letter-spacing: 0.05em;
+        }
+        .square.filled {
+            background: #6b2b3a;
+            color: #f7e3d9;
+        }
+        .feedback-msg {
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 40px;
+            background: rgba(255, 255, 200, 0.5);
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .read-row {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #6b2b3a;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px 40px;
+            letter-spacing: 0.1em;
+        }
+        .read-row .read-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .num-btn {
+            min-width: 64px;
+            height: 64px;
+            border-radius: 30px;
+            font-size: 2rem;
+            font-weight: 800;
+            background: #d4a0a8;
+            border: 3px solid #7f4150;
+            box-shadow: 0 5px 0 #5a2d39;
+            cursor: pointer;
+            transition: 0.06s;
+            color: #2f141d;
+        }
+        .num-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #5a2d39;
+        }
+        .num-btn.correct {
+            background: #3ba33d;
+            border-color: #1e6b20;
+            color: white;
+        }
+        .num-btn.wrong {
+            background: #c53a3a;
+            border-color: #8f2020;
+            color: white;
+        }
+        .motivation {
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 16px;
+            text-align: center;
+            color: #391d25;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .puzzle-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+        .build-area {
+            min-height: 200px;
+            min-width: 280px;
+            border: 4px dashed #a55060;
+            border-radius: 40px;
+            padding: 20px;
+            background: rgba(255, 235, 235, 0.5);
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .parts-pool {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            min-height: 80px;
+        }
+        .drag-symbol {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #791f38;
+            cursor: pointer;
+            padding: 5px 10px;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            transition: transform 0.15s ease;
+            display: inline-block;
+            transform: rotate(var(--rot, 0deg));
+            user-select: none;
+        }
+        .drag-symbol:hover {
+            opacity: 0.8;
+        }
+        .drag-symbol.in-build {
+            font-size: 4.5rem;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M8 2 L8 20 L12 16 L16 24 L20 22 L16 14 L22 14 Z" fill="%23791f38" stroke="%23000" stroke-width="1"/></svg>') 8 2, pointer;
+        }
+        .drag-symbol.dragging {
+            opacity: 0.7;
+            z-index: 9999 !important;
+            cursor: grabbing;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        .flex-center {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .letter-highlight {
+            display: inline-block;
+            padding: 0 1px;
+            font-weight: inherit;
+            font-size: inherit;
+            cursor: pointer;
+            transition: 0.1s;
+            color: inherit;
+            text-decoration: none;
+            background: transparent;
+            border: none;
+            letter-spacing: 0.08em;
+        }
+        .letter-highlight.underlined {
+            text-decoration: underline;
+            text-decoration-color: #b33;
+            text-decoration-thickness: 4px;
+            color: #b33;
+        }
+        .final-bg {
+            position: relative;
+            width: 100%;
+            min-height: 320px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .rising-letter {
+            position: fixed;
+            font-size: 3.5rem;
+            font-weight: 900;
+            animation: rise linear infinite;
+            opacity: 0.9;
+            z-index: 0;
+            pointer-events: none;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        @keyframes rise {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.9; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        .final-bg .card-content {
+            position: relative;
+            z-index: 10;
+        }
+        .colorful-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-align: center;
+            letter-spacing: 0.05em;
+        }
+        .colorful-title span {
+            display: inline-block;
+        }
+        .alphabet-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 820px;
+            padding: 6px 0;
+            letter-spacing: 0.02em;
+        }
+        .alphabet-row span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: calc(100% / 17);
+            min-width: 28px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            padding: 2px 0;
+            line-height: 1;
+        }
+        .sentence-text {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #3e1d26;
+            line-height: 3rem;
+            padding: 10px;
+            letter-spacing: 0.08em;
+        }
+        @media (max-width: 1024px) {
+            .card { padding: 24px 16px; }
+            h1 { font-size: 2.8rem; }
+            .big-header-title { font-size: 2.8rem; }
+            .poem { margin: 0 30px; }
+            .poem .emoji-left { left: -40px; font-size: 3.5rem; }
+            .poem .emoji-right { right: -40px; font-size: 3.5rem; }
+            .alphabet-row span { font-size: 1.6rem; }
+        }
+        @media (max-width: 768px) {
+            .card { padding: 20px 12px; min-height: 440px; }
+            h1 { font-size: 2.4rem; }
+            .big-header-title { font-size: 2.2rem; }
+            .poem { font-size: 1.2rem; line-height: 1.6rem; margin: 0 20px; }
+            .poem .emoji-left { left: -25px; font-size: 2.8rem; }
+            .poem .emoji-right { right: -25px; font-size: 2.8rem; }
+            .btn { font-size: 1.4rem; padding: 12px 28px; }
+            .letter-btn { min-width: 60px; height: 60px; font-size: 2rem; }
+            .svg-big svg { width: 80px; height: 80px; }
+            .read-row { font-size: 2rem; gap: 12px; }
+            .square { width: 38px; height: 38px; font-size: 1.6rem; }
+            .alphabet-row span { font-size: 1.3rem; }
+        }
+        @media (max-width: 480px) {
+            .card { padding: 16px 8px; border-radius: 32px; }
+            h1 { font-size: 2rem; }
+            .big-header-title { font-size: 1.8rem; }
+            .poem { font-size: 1rem; padding: 12px; margin: 0 10px; }
+            .poem .emoji-left { left: -15px; font-size: 2rem; }
+            .poem .emoji-right { right: -15px; font-size: 2rem; }
+            .btn { font-size: 1.2rem; padding: 10px 20px; }
+            .letter-btn { min-width: 50px; height: 50px; font-size: 1.6rem; }
+            .square { width: 30px; height: 30px; font-size: 1.2rem; }
+            .num-btn { min-width: 48px; height: 48px; font-size: 1.4rem; }
+            .drag-symbol { font-size: 2.5rem; }
+            .alphabet-row span { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<div id="globalAnimContainer" style="position:fixed; top:0; left:0; width:100%; height:100%; overflow:hidden; pointer-events:none; z-index:0;"></div>
+
+<div class="card-container" id="app">
+    <div class="card" id="card">
+        <div class="card-content" id="cardContent">
+        </div>
+        <button class="btn" id="nextBtn">Дальше</button>
+    </div>
+</div>
+<script>
+    (function() {
+        let currentCard = 0;
+        let errorFlag = false;
+        const cardContent = document.getElementById('cardContent');
+        const nextBtn = document.getElementById('nextBtn');
+        const appContainer = document.getElementById('app');
+        const globalAnimContainer = document.getElementById('globalAnimContainer');
+
+        const palette = ['#b33','#c53','#d75','#e97','#a5c','#5a9','#3b8','#2a7','#f56','#f8a'];
+
+        function makeColorful(text) {
+            return text.split('').map((ch, i) => {
+                if (ch === ' ') return ' ';
+                return `<span style="color:${palette[i % palette.length]}">${ch}</span>`;
+            }).join('');
+        }
+
+        function speakWithAccent(text) {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ru-RU';
+                utterance.rate = 0.85;
+                utterance.pitch = 1.1;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakPage3() {
+            if (!('speechSynthesis' in window)) return;
+            speechSynthesis.cancel();
+            
+            const part1 = new SpeechSynthesisUtterance('В этой букве есть');
+            part1.lang = 'ru-RU';
+            part1.rate = 0.85;
+            part1.pitch = 1.1;
+            speechSynthesis.speak(part1);
+            
+            setTimeout(() => {
+                const sha = new SpeechSynthesisUtterance('ша');
+                sha.lang = 'ru-RU';
+                sha.rate = 0.7;
+                sha.pitch = 1.1;
+                speechSynthesis.speak(sha);
+                
+                setTimeout(() => {
+                    const la = new SpeechSynthesisUtterance('ла');
+                    la.lang = 'ru-RU';
+                    la.rate = 0.7;
+                    la.pitch = 1.1;
+                    speechSynthesis.speak(la);
+                    
+                    setTimeout(() => {
+                        const shik = new SpeechSynthesisUtterance('шик');
+                        shik.lang = 'ru-RU';
+                        shik.rate = 0.7;
+                        shik.pitch = 1.1;
+                        speechSynthesis.speak(shik);
+                        
+                        setTimeout(() => {
+                            const part2 = new SpeechSynthesisUtterance(', посмотри. И скамеечка внутри!');
+                            part2.lang = 'ru-RU';
+                            part2.rate = 0.85;
+                            part2.pitch = 1.1;
+                            speechSynthesis.speak(part2);
+                        }, 4);
+                    }, 4);
+                }, 4);
+            }, 1000);
+        }
+
+        let animInterval = null;
+        function startGlobalAnimation() {
+            stopGlobalAnimation();
+            const letters = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+            for(let i = 0; i < 25; i++) {
+                addRisingLetter(letters, Math.random() * 5, true);
+            }
+            animInterval = setInterval(() => {
+                addRisingLetter(letters, 0, false);
+            }, 400);
+        }
+        function addRisingLetter(letters, delay, initial) {
+            const span = document.createElement('span');
+            span.className = 'rising-letter';
+            span.textContent = letters[Math.floor(Math.random() * letters.length)];
+            span.style.left = Math.random() * 100 + '%';
+            span.style.animationDuration = (Math.random() * 4 + 4) + 's';
+            span.style.animationDelay = delay + 's';
+            span.style.color = palette[Math.floor(Math.random() * palette.length)];
+            if (initial) {
+                span.style.top = Math.random() * 100 + '%';
+                span.style.animation = 'none';
+                span.style.opacity = '0.9';
+            }
+            globalAnimContainer.appendChild(span);
+            const duration = parseFloat(span.style.animationDuration) + parseFloat(span.style.animationDelay);
+            setTimeout(() => {
+                if (span.parentNode) span.parentNode.removeChild(span);
+            }, duration * 1000 + 500);
+        }
+        function stopGlobalAnimation() {
+            if (animInterval) {
+                clearInterval(animInterval);
+                animInterval = null;
+            }
+            globalAnimContainer.innerHTML = '';
+        }
+
+        const cards = [
+            // 0 титульная
+            {
+                render: () => {
+                    return `
+                        <div class="page-num">Страница 1</div>
+                        <h1>📔 Учим и запоминаем буквы!</h1>
+                        <div class="poem" style="position:relative;">
+                            <span class="emoji-left">👩🏻‍🎓</span>
+                            <span class="emoji-right">🧑🏼‍🎓</span>
+                            Букв есть множество вокруг,<br>
+                            Учат их все дети!<br>
+                            Книжки чтобы прочитать,<br>
+                            Азбуку должны все знать!
+                        </div>
+                        <div class="alphabet-row">
+                            ${'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('').map((l, i) => {
+                                return `<span style="color:${palette[i % palette.length]}">${l}</span>`;
+                            }).join('')}
+                        </div>
+                        <button class="btn btn-small" id="speakBtn" style="margin-top:6px;">🔊 Озвучить стихотворение</button>
+                    `;
+                },
+                init: () => {
+                    const speakBtn = document.getElementById('speakBtn');
+                    if (speakBtn) {
+                        speakBtn.onclick = () => {
+                            speakWithAccent('Букв есть множество вокруг, учат их все дети! Книжки чтобы прочитать, азбуку должны все знать!');
+                        };
+                    }
+                }
+            },
+            // 1 вторая
+            {
+                render: () => {
+                    return `
+                        <div class="page-num">Страница 2</div>
+                        <h2 class="big-header-title">${makeColorful('Найди одинаковый звук')}</h2>
+                        <div class="svg-row svg-big">
+                            <svg viewBox="0 0 100 100"><text x="10" y="80" font-size="80">🔒</text></svg>
+                            <svg viewBox="0 0 100 100"><text x="10" y="80" font-size="80">🐝</text></svg>
+                            <svg viewBox="0 0 100 100"><text x="10" y="80" font-size="80">🎈</text></svg>
+                            <svg viewBox="0 0 100 100"><text x="10" y="80" font-size="80">🦈</text></svg>
+                        </div>
+                        <div class="letter-grid" id="letterGrid2">
+                            <button class="letter-btn" data-letter="Н" style="color:#8b0000">Н</button>
+                            <button class="letter-btn" data-letter="А" style="color:#8b0000">А</button>
+                            <button class="letter-btn" data-letter="П" style="color:#8b0000">П</button>
+                            <button class="letter-btn" data-letter="И" style="color:#8b0000">И</button>
+                            <button class="letter-btn" data-letter="Ж" style="color:#8b0000">Ж</button>
+                            <button class="letter-btn" data-letter="Ю" style="color:#8b0000">Ю</button>
+                        </div>
+                        <div id="feedback2" class="feedback-msg"></div>
+                    `;
+                },
+                init: () => {
+                    const grid = document.getElementById('letterGrid2');
+                    if (!grid) return;
+                    const btns = grid.querySelectorAll('.letter-btn');
+                    const correct = 'А';
+                    let foundCorrect = false;
+                    
+                    btns.forEach(btn => {
+                        btn.onclick = () => {
+                            if (foundCorrect) return;
+                            if (btn.dataset.letter === correct) {
+                                btn.classList.add('correct');
+                                document.getElementById('feedback2').innerHTML = '✅ Верно!';
+                                foundCorrect = true;
+                                errorFlag = false;
+                            } else {
+                                btn.classList.add('wrong');
+                                document.getElementById('feedback2').innerHTML = '❌ Попробуй ещё!';
+                                setTimeout(() => { btn.classList.remove('wrong'); }, 500);
+                                errorFlag = true;
+                            }
+                        };
+                    });
+                }
+            },
+            // 2 третья
+            {
+                render: () => {
+                    return `
+                        <div class="page-num">Страница 3</div>
+                        <h2 class="big-header-title">${makeColorful('На что похожа буква?')}</h2>
+                        <div class="poem" style="position:relative;">
+                            <span class="emoji-left">👩🏻‍🎓</span>
+                            <span class="emoji-right">🧑🏼‍🎓</span>
+                            В этой букве есть шалашик, посмотри,<br>
+                            И скамеечка внутри!
+                        </div>
+                        <button class="btn btn-small" id="speakBtn3" style="margin-top:4px;">🔊 Озвучить</button>
+                        <p style="font-size:1.3rem; font-weight:600; color:#5f2b38; text-align:center; margin-top:10px;">Выбери правильно букву!</p>
+                        <div class="letter-grid" id="letterGrid3" style="justify-content:center;">
+                            <button class="letter-btn" data-letter="Н" style="color:#8b0000">Н</button>
+                            <button class="letter-btn" data-letter="П" style="color:#8b0000">П</button>
+                            <button class="letter-btn" data-letter="И" style="color:#8b0000">И</button>
+                            <button class="letter-btn" data-letter="А" style="order:0; color:#8b0000">А</button>
+                            <button class="letter-btn" data-letter="Ж" style="color:#8b0000">Ж</button>
+                            <button class="letter-btn" data-letter="Ю" style="color:#8b0000">Ю</button>
+                        </div>
+                        <div id="feedback3" class="feedback-msg"></div>
+                    `;
+                },
+                init: () => {
+                    const speakBtn = document.getElementById('speakBtn3');
+                    if (speakBtn) {
+                        speakBtn.onclick = () => {
+                            speakPage3();
+                        };
+                    }
+                    const grid = document.getElementById('letterGrid3');
+                    if (!grid) return;
+                    const btns = grid.querySelectorAll('.letter-btn');
+                    const correct = 'А';
+                    let foundCorrect = false;
+
+                    btns.forEach(btn => {
+                        btn.onclick = () => {
+                            if (foundCorrect) return;
+                            if (btn.dataset.letter === correct) {
+                                btn.classList.add('correct');
+                                document.getElementById('feedback3').innerHTML = '✅ Верно!';
+                                foundCorrect = true;
+                                errorFlag = false;
+                            } else {
+                                btn.classList.add('wrong');
+                                document.getElementById('feedback3').innerHTML = '❌ Попробуй ещё!';
+                                setTimeout(() => { btn.classList.remove('wrong'); }, 600);
+                                errorFlag = true;
+                            }
+                        };
+                    });
+                }
+            },
+            // 3 четвёртая (ИСПРАВЛЕНА)
+            {
+                render: () => {
+                    const symbols = ['┃', '┣', '—', '/', '∩', 'Δ', '꒱', '◠', '┃', '┃', '┃'];
+                    
+                    let html = `<div class="page-num">Страница 4</div>
+                    
+                    <div class="big-header-title" style="text-align:center; margin:10px 0;">
+                        ${makeColorful('Перетащи детали в пустую рамку, собери одну букву А')}
+                    </div>
+
+                    <div class="puzzle-container">
+                        <div class="build-area" id="buildArea"></div>
+                        
+                        <div class="parts-pool" id="partsPool">`;
+                    
+                    symbols.forEach((s, i) => {
+                        const rot = Math.floor(Math.random() * 360);
+                        html += `<div class="drag-symbol" data-sym="${s}" style="--rot:${rot}deg;">${s}</div>`;
+                    });
+                    
+                    html += `</div>
+                    </div>
+                    <div id="feedbackBuild" class="feedback-msg"></div>`;
+                    return html;
+                },
+                init: () => {
+                    const buildArea = document.getElementById('buildArea');
+                    const partsPool = document.getElementById('partsPool');
+                    const feedback = document.getElementById('feedbackBuild');
+                    
+                    let letterBuilt = false;
+                    let isDragging = false;
+                    let currentDragElement = null;
+                    let startX = 0, startY = 0;
+                    let offsetX = 0, offsetY = 0;
+                    let hasMoved = false;
+
+                    partsPool.onclick = function(e) {
+                        const el = e.target.closest('.drag-symbol');
+                        if (!el) return;
+                        
+                        const sym = el.dataset.sym;
+                        const clone = document.createElement('div');
+                        clone.className = 'drag-symbol in-build';
+                        clone.dataset.sym = sym;
+                        clone.textContent = sym;
+                        clone.style.setProperty('--rot', '0deg');
+                        
+                        buildArea.appendChild(clone);
+                        addDragHandlers(clone);
+                        setTimeout(checkBuild, 100);
+                    };
+
+                    function addDragHandlers(el) {
+                        el.addEventListener('mousedown', startDrag);
+                        el.addEventListener('touchstart', startDrag);
+                    }
+
+                    function startDrag(e) {
+                        if (isDragging) return;
+                        
+                        e.preventDefault();
+                        const el = this;
+                        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                        const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+                        
+                        const rect = el.getBoundingClientRect();
+                        offsetX = clientX - rect.left;
+                        offsetY = clientY - rect.top;
+                        startX = clientX;
+                        startY = clientY;
+                        
+                        isDragging = true;
+                        hasMoved = false;
+                        currentDragElement = el;
+                        el.classList.add('dragging');
+                        
+                        document.addEventListener('mousemove', drag);
+                        document.addEventListener('touchmove', drag);
+                        document.addEventListener('mouseup', endDrag);
+                        document.addEventListener('touchend', endDrag);
+                    }
+
+                    function drag(e) {
+                        if (!isDragging || !currentDragElement) return;
+                        e.preventDefault();
+                        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                        const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+                        
+                        const dx = clientX - startX;
+                        const dy = clientY - startY;
+                        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+                            hasMoved = true;
+                        }
+                        if (hasMoved) {
+                            const buildRect = buildArea.getBoundingClientRect();
+                            const x = clientX - buildRect.left - offsetX;
+                            const y = clientY - buildRect.top - offsetY;
+                            currentDragElement.style.position = 'absolute';
+                            currentDragElement.style.left = x + 'px';
+                            currentDragElement.style.top = y + 'px';
+                        }
+                    }
+
+                    function endDrag(e) {
+                        if (!isDragging || !currentDragElement) return;
+                        currentDragElement.classList.remove('dragging');
+                        if (!hasMoved) {
+                            let currentRot = parseInt(currentDragElement.style.getPropertyValue('--rot')) || 0;
+                            currentRot = (currentRot + 45) % 360;
+                            currentDragElement.style.setProperty('--rot', currentRot + 'deg');
+                        }
+                        isDragging = false;
+                        currentDragElement = null;
+                        document.removeEventListener('mousemove', drag);
+                        document.removeEventListener('touchmove', drag);
+                        document.removeEventListener('mouseup', endDrag);
+                        document.removeEventListener('touchend', endDrag);
+                        setTimeout(checkBuild, 100);
+                    }
+
+                    // Новая проверка – только одна буква А
+                    function checkBuild() {
+                        if (letterBuilt) return;
+                        const items = Array.from(buildArea.querySelectorAll('.drag-symbol'));
+                        const syms = items.map(i => i.textContent.trim());
+                        
+                        const hasDash = syms.includes('—');
+                        const hasDelta = syms.includes('Δ');
+                        const hasSlash = syms.includes('/');
+                        
+                        // Условие: (есть '—' и '/') ИЛИ (есть 'Δ' и '/')
+                        if ((hasDash && hasSlash) || (hasDelta && hasSlash)) {
+                            letterBuilt = true;
+                            feedback.innerHTML = '✅ Верно! Буква А собрана!';
+                            feedback.style.color = '#2a7a2a';
+                        } else {
+                            // Неправильно – просто очищаем сообщение, не блокируем
+                            feedback.innerHTML = '';
+                        }
+                    }
+                }
+            },
+            // 4 пятая
+            {
+                render: () => {
+                    const items = [
+                        { emoji: '🔒', word: 'замок', count: 5 },
+                        { emoji: '🐝', word: 'оса', count: 3 },
+                        { emoji: '🎈', word: 'шар', count: 3 },
+                        { emoji: '🦈', word: 'акула', count: 5 }
+                    ];
+                    let html = `<div class="page-num">Страница 5</div>
+                    <div class="big-header-title" style="font-weight:900;">
+                        ${makeColorful('Засели букву А в домики')}
+                    </div>
+                    <div class="square-row-group">`;
+                    items.forEach((item) => {
+                        html += `<div class="square-row-item">
+                            <div style="font-size:3.2rem;">${item.emoji}</div>
+                            <div class="square-row" data-word="${item.word}">`;
+                        for (let i = 0; i < item.count; i++) {
+                            html += `<span class="square" data-index="${i}"></span>`;
+                        }
+                        html += `</div></div>`;
+                    });
+                    html += `</div><div id="feedback5" class="feedback-msg"></div>`;
+                    return html;
+                },
+                init: () => {
+                    const rows = document.querySelectorAll('.square-row');
+                    const feedback = document.getElementById('feedback5');
+                    let totalCorrect = 0;
+                    let totalNeeded = 0;
+                    
+                    rows.forEach(row => {
+                        const squares = row.querySelectorAll('.square');
+                        const word = row.dataset.word.toLowerCase();
+                        const positions = [];
+                        for (let i = 0; i < word.length; i++) {
+                            if (word[i] === 'а') {
+                                positions.push(i);
+                                totalNeeded++;
+                            }
+                        }
+                        squares.forEach((sq, idx) => {
+                            sq.onclick = () => {
+                                if (sq.textContent === 'А') return;
+                                if (positions.includes(idx)) {
+                                    sq.textContent = 'А';
+                                    sq.classList.add('filled');
+                                    totalCorrect++;
+                                    
+                                    if (totalCorrect === totalNeeded) {
+                                        feedback.innerHTML = '🌟 Умничка! Всё верно!';
+                                        feedback.style.color = '#2a7a2a';
+                                        errorFlag = false;
+                                    } else {
+                                        feedback.innerHTML = `✅ Правильно! Осталось: ${totalNeeded - totalCorrect}`;
+                                        feedback.style.color = '#2a7a2a';
+                                    }
+                                } else {
+                                    feedback.innerHTML = '❌ Ошибка! Выбери другой квадратик!';
+                                    feedback.style.color = '#b33';
+                                    errorFlag = true;
+                                }
+                            };
+                        });
+                    });
+                }
+            },
+            // 5 шестая
+            {
+                render: () => {
+                    return `
+                        <div class="page-num">Страница 6</div>
+                        <div class="read-wrapper">
+                            <div style="display:flex; align-items:center; gap:15px; justify-content:center; margin-bottom:20px;">
+                                <span style="font-size:4rem;">📔</span>
+                                <div class="big-header-title" style="margin:0; font-weight:900;">
+                                    ${makeColorful('Учись читать!')}
+                                </div>
+                            </div>
+                            <div class="read-row">
+                                <span class="read-item" style="color:#8b0000;">А. А. А.</span>
+                                <span class="read-item" style="color:#8b0000;">А! А! А!</span>
+                                <span class="read-item" style="color:#8b0000;">А? А? А?</span>
+                            </div>
+                        </div>
+                        <p style="font-size:1.2rem; color:#542b36; margin-top:20px;">Прочитай вслух с правильной интонацией</p>
+                    `;
+                }
+            },
+            // 6 седьмая
+            {
+                render: () => {
+                    return `
+                        <div class="page-num">Страница 7</div>
+                        <h2 class="big-header-title">${makeColorful('Посчитай все буквы А')}</h2>
+                        <div class="sentence-text">
+                            <span id="sentence1">Азбука - к мудрости ступенька.</span><br>
+                            <span id="sentence2">Аккуратность человека красит.</span>
+                        </div>
+                        <div style="font-size:1.2rem; color:#5a2a36; margin-bottom:10px;">Нажми на все буквы А</div>
+                        
+                        <div class="flex-center" style="gap:10px; margin:10px 0;">
+                            <button class="num-btn" data-num="4">4</button>
+                            <button class="num-btn" data-num="5">5</button>
+                            <button class="num-btn" data-num="6">6</button>
+                            <button class="num-btn" data-num="7">7</button>
+                            <button class="num-btn" data-num="8">8</button>
+                            <button class="num-btn" data-num="9">9</button>
+                        </div>
+                        <div id="feedback7" class="feedback-msg"></div>
+                    `;
+                },
+                init: () => {
+                    let found = 0;
+                    const totalA = 7;
+                    const sent1 = document.getElementById('sentence1');
+                    const sent2 = document.getElementById('sentence2');
+
+                    function wrapLetters(el) {
+                        const text = el.textContent;
+                        let html = '';
+                        for (let ch of text) {
+                            if (ch.toLowerCase() === 'а') {
+                                html += `<span class="letter-highlight">${ch}</span>`;
+                            } else {
+                                html += ch;
+                            }
+                        }
+                        el.innerHTML = html;
+                    }
+                    wrapLetters(sent1);
+                    wrapLetters(sent2);
+
+                    document.querySelectorAll('.letter-highlight').forEach(el => {
+                        el.onclick = function() {
+                            if (this.dataset.counted) return;
+                            this.dataset.counted = 'true';
+                            this.classList.add('underlined');
+                            found++;
+                        };
+                    });
+
+                    const btns = document.querySelectorAll('.num-btn');
+                    btns.forEach(btn => {
+                        btn.onclick = () => {
+                            if (found < totalA) {
+                                document.getElementById('feedback7').innerHTML = '❌ Сначала найди все буквы А!';
+                                document.getElementById('feedback7').style.color = '#b33';
+                                errorFlag = true;
+                                return;
+                            }
+                            if (parseInt(btn.dataset.num) === totalA) {
+                                btn.classList.add('correct');
+                                document.getElementById('feedback7').innerHTML = '✅ Все буквы найдены!';
+                                document.getElementById('feedback7').style.color = '#2a7a2a';
+                                errorFlag = false;
+                            } else {
+                                btn.classList.add('wrong');
+                                document.getElementById('feedback7').innerHTML = '❌ Неверно! Попробуй ещё!';
+                                setTimeout(() => btn.classList.remove('wrong'), 600);
+                                errorFlag = true;
+                            }
+                        };
+                    });
+                }
+            },
+            // 7 восьмая
+            {
+                render: () => {
+                    const hasErrors = errorFlag;
+                    const msg = hasErrors ? 
+                        'Были ошибки! Это секретный знак: надо упорно тренироваться. В следующий раз ты точно всё одолеешь!' :
+                        'Ошибок нет, всё чётко и правильно! Эта буква теперь точно твоя лучшая подруга!';
+                    
+                    const alphabet = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+                    
+                    const row1HTML = alphabet.split('').map((l, i) => {
+                        return `<span style="color:${palette[i % palette.length]}">${l}</span>`;
+                    }).join('');
+                    
+                    return `
+                        <div class="page-num">Страница 8</div>
+                        <div class="final-bg">
+                            <div class="card-content">
+                                <div class="alphabet-row" style="margin-bottom:15px;">${row1HTML}</div>
+                                <div style="font-size:6rem; margin:10px 0;">🎓</div>
+                                <div class="motivation">${msg}</div>
+                            </div>
+                        </div>
+                    `;
+                },
+                init: () => {}
+            }
+        ];
+
+        function renderCard(index) {
+            const cardData = cards[index];
+            cardContent.innerHTML = cardData.render();
+            if (cardData.init) {
+                setTimeout(cardData.init, 50);
+            }
+            
+            if (index === 3) {
+                appContainer.classList.add('wide');
+            } else {
+                appContainer.classList.remove('wide');
+            }
+            
+            if (index === cards.length - 1) {
+                nextBtn.innerHTML = '🎉 Заново';
+                nextBtn.disabled = false;
+            } else if (index === 5) {
+                nextBtn.innerHTML = '<span style="font-size:2rem;">👩🏻‍🎓</span> Дальше <span style="font-size:2rem;">🧑🏼‍🎓</span>';
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.innerHTML = 'Дальше';
+                nextBtn.disabled = false;
+            }
+            
+            if (index === 7) {
+                startGlobalAnimation();
+            } else {
+                stopGlobalAnimation();
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentCard === cards.length - 1) {
+                currentCard = 0;
+                errorFlag = false;
+                renderCard(currentCard);
+                return;
+            }
+
+            let canProceed = true;
+
+            // Проверки для других страниц оставляем без изменений
+            if (currentCard === 1 || currentCard === 2) {
+                const wrongs = document.querySelectorAll('.letter-btn.wrong');
+                const corrects = document.querySelectorAll('.letter-btn.correct');
+                if (wrongs.length > 0 || corrects.length === 0) canProceed = false;
+            }
+            
+            // СТРАНИЦА 4 (индекс 3) – больше НЕ БЛОКИРУЕМ переход
+            // Убираем проверку на "Верно"
+            // if (currentCard === 3) { ... } – удалено
+            
+            if (currentCard === 4) {
+                const fb = document.getElementById('feedback5');
+                if (!fb || fb.innerHTML.includes('Ошибка') || fb.innerHTML.includes('Осталось')) canProceed = false;
+            }
+            
+            if (currentCard === 6) {
+                const fb = document.getElementById('feedback7');
+                if (!fb || fb.innerHTML.includes('Неверно') || fb.innerHTML.includes('Сначала')) canProceed = false;
+            }
+
+            if (!canProceed) {
+                nextBtn.style.backgroundColor = '#ccc';
+                setTimeout(() => { nextBtn.style.backgroundColor = ''; }, 300);
+                
+                let fb = document.querySelector('.feedback-msg');
+                if(fb) {
+                    const oldText = fb.innerHTML;
+                    fb.innerHTML = '⛔ Выполни задание!';
+                    fb.style.color = '#b33';
+                    setTimeout(() => { 
+                        if(fb.innerHTML.includes('Выполни')) fb.innerHTML = oldText; 
+                    }, 1500);
+                }
+                return;
+            }
+
+            if (currentCard === 1 || currentCard === 2) {
+                const wrongs = document.querySelectorAll('.letter-btn.wrong');
+                if (wrongs.length > 0) errorFlag = true;
+            }
+            if (currentCard === 3) {
+                // для страницы 4 ошибки не фиксируем, можно оставить как есть
+            }
+            if (currentCard === 4) {
+                const fb = document.getElementById('feedback5');
+                if (fb && fb.innerHTML.includes('Ошибка')) errorFlag = true;
+            }
+            if (currentCard === 6) {
+                const fb = document.getElementById('feedback7');
+                if (fb && fb.innerHTML.includes('Неверно')) errorFlag = true;
+            }
+
+            currentCard = (currentCard + 1) % cards.length;
+            renderCard(currentCard);
+        });
+
+        renderCard(0);
+    })();
+</script>
+</body>
+</html>
